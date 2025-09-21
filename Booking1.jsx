@@ -19,9 +19,15 @@ import {useStore} from './store/store';
 import ChevronDown from './assets/ChevronDown.svg';
 import CloseIcon from './assets/Close-Icon.svg';
 import ImgSource from './assets/profile.jpg';
+import {useDispatch, useSelector} from 'react-redux';
+import {getProductList} from './store/slices/fetchData';
 function Booking1() {
   const [data, setData] = React.useState([]);
-  const {state, dispatch} = useStore();
+  // const {state, dispatch} = useStore();
+  const dispatch = useDispatch();
+  const {response, loading, error, errorMessage} = useSelector(
+    state => state.products,
+  );
   const [selected, setSelected] = React.useState(0);
   const [sliderValue, setSlider] = React.useState(0);
   const [information, setInformation] = React.useState({
@@ -35,68 +41,79 @@ function Booking1() {
     source: {},
     destination: {},
   });
-
   useEffect(() => {
-    const sourceDictionary = {};
-    const airlinesDictionary = {};
-    const destinationDictionary = {};
-    const uniqueSourceList = [];
-    const uniqueAirlines = [];
-    const uniqueDestinationList = [];
-    fetch('https://api.npoint.io/4829d4ab0e96bfab50e7')
-      .then(res => {
-        return res.json();
-      })
-      .then(res => {
-        res?.data?.result?.forEach(element => {
-          if (
-            sourceDictionary[element?.displayData?.source?.airport?.airportCode]
-          ) {
-          } else {
-            sourceDictionary[
-              element?.displayData?.source?.airport?.airportCode
-            ] = true;
-            uniqueSourceList.push({
-              ...element?.displayData?.source?.airport,
-              isSelected: false,
-            });
-          }
-          if (
-            destinationDictionary[
-              element?.displayData?.destination?.airport?.airportCode
-            ]
-          ) {
-          } else {
-            destinationDictionary[
-              element?.displayData?.destination?.airport?.airportCode
-            ] = true;
-            uniqueDestinationList.push({
-              ...element?.displayData?.destination?.airport,
-              isSelected: false,
-            });
-          }
-          element?.displayData?.airlines?.forEach(airlines => {
-            if (airlinesDictionary[airlines?.airlineCode]) {
-            } else {
-              airlinesDictionary[airlines?.airlineCode] = true;
-              uniqueAirlines.push({...airlines, isSelected: false});
-            }
-          });
-        });
-        setInformation({
-          ...information,
-          uniqueSourceList: uniqueSourceList,
-          uniqueAirlines: uniqueAirlines,
-          uniqueDestinationList: uniqueDestinationList,
-        });
-
-        return setData(res?.data?.result);
-      })
-      .catch(err => {
-        console.log('error', err);
-      });
+    dispatch(getProductList());
   }, []);
+  // useEffect(() => {
+  //   const sourceDictionary = {};
+  //   const airlinesDictionary = {};
+  //   const destinationDictionary = {};
+  //   const uniqueSourceList = [];
+  //   const uniqueAirlines = [];
+  //   const uniqueDestinationList = [];
+  //   fetch('https://api.npoint.io/4829d4ab0e96bfab50e7')
+  //     .then(res => {
+  //       return res.json();
+  //     })
+  //     .then(res => {
+  //       res?.data?.result?.forEach(element => {
+  //         if (
+  //           sourceDictionary[element?.displayData?.source?.airport?.airportCode]
+  //         ) {
+  //         } else {
+  //           sourceDictionary[
+  //             element?.displayData?.source?.airport?.airportCode
+  //           ] = true;
+  //           uniqueSourceList.push({
+  //             ...element?.displayData?.source?.airport,
+  //             isSelected: false,
+  //           });
+  //         }
+  //         if (
+  //           destinationDictionary[
+  //             element?.displayData?.destination?.airport?.airportCode
+  //           ]
+  //         ) {
+  //         } else {
+  //           destinationDictionary[
+  //             element?.displayData?.destination?.airport?.airportCode
+  //           ] = true;
+  //           uniqueDestinationList.push({
+  //             ...element?.displayData?.destination?.airport,
+  //             isSelected: false,
+  //           });
+  //         }
+  //         element?.displayData?.airlines?.forEach(airlines => {
+  //           if (airlinesDictionary[airlines?.airlineCode]) {
+  //           } else {
+  //             airlinesDictionary[airlines?.airlineCode] = true;
+  //             uniqueAirlines.push({...airlines, isSelected: false});
+  //           }
+  //         });
+  //       });
+  //       setInformation({
+  //         ...information,
+  //         uniqueSourceList: uniqueSourceList,
+  //         uniqueAirlines: uniqueAirlines,
+  //         uniqueDestinationList: uniqueDestinationList,
+  //       });
 
+  //       return setData(res?.data?.result);
+  //     })
+  //     .catch(err => {
+  //       console.log('error', err);
+  //     });
+  // }, []);
+  console.log(
+    'response $$$$$$',
+    response,
+    'loading',
+    loading,
+    'error',
+    error,
+    'errorMessage',
+    errorMessage,
+  );
   const bottomSheetModalRef = useRef(null);
   const filterSource = information?.uniqueSourceList?.filter(item => {
     if (item?.cityName.toLowerCase().includes(boardingPoint.toLowerCase())) {
@@ -139,7 +156,7 @@ function Booking1() {
       }
 
       setInformation({...information, bookedFlights: changedInformation});
-      dispatch({type: 'BOOKED_FLIGHTS', payload: changedInformation});
+      // dispatch({type: 'BOOKED_FLIGHTS', payload: changedInformation});
     },
     [information],
   );
@@ -319,26 +336,26 @@ function Booking1() {
         <View style={{height: '50%'}}>
           <FlatList
             data={data
-              .filter(item => {
-                return item.displayData.airlines.some(airlines => {
+              ?.filter(item => {
+                return item.displayData.airlines?.some(airlines => {
                   return information.uniqueAirlines
-                    .filter(airlines => airlines?.isSelected)
-                    .map(airline => {
+                    ?.filter(airlines => airlines?.isSelected)
+                    ?.map(airline => {
                       return airline.airlineCode;
                     })
-                    .includes(airlines.airlineCode);
+                    ?.includes(airlines.airlineCode);
                 });
               })
-              .filter(item => {
+              ?.filter(item => {
                 return item?.fare <= sliderValue;
               })
-              .filter(item => {
+              ?.filter(item => {
                 return (
                   item.displayData.source.airport.airportCode ===
                   selectedAirports.source?.airportCode
                 );
               })
-              .filter(item => {
+              ?.filter(item => {
                 return (
                   item.displayData.destination.airport.airportCode ===
                   selectedAirports.destination?.airportCode
