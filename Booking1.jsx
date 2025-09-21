@@ -104,16 +104,7 @@ function Booking1() {
   //       console.log('error', err);
   //     });
   // }, []);
-  console.log(
-    'response $$$$$$',
-    response,
-    'loading',
-    loading,
-    'error',
-    error,
-    'errorMessage',
-    errorMessage,
-  );
+
   const bottomSheetModalRef = useRef(null);
   const filterSource = information?.uniqueSourceList?.filter(item => {
     if (item?.cityName.toLowerCase().includes(boardingPoint.toLowerCase())) {
