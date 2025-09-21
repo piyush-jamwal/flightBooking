@@ -1,4 +1,18 @@
 import React, {createContext, useContext, useReducer} from 'react';
+import {configureStore} from '@reduxjs/toolkit';
+import {Provider} from 'react-redux';
+import ApiReducer from './slices/fetchData.js';
+import middleware from './middleware/api.js';
+export const reduxStore = configureStore({
+  reducer: {
+    products: ApiReducer,
+  },
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware({
+      serializableCheck: false,
+      immutableCheck: false,
+    }).concat(middleware),
+});
 
 // Define initial state
 const initialState = {
@@ -28,6 +42,8 @@ export const StoreProvider = ({children}) => {
   const store = {state, dispatch};
 
   return (
-    <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
+    <Provider store={reduxStore}>
+      <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
+    </Provider>
   );
 };
