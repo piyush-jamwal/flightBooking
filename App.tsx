@@ -19,7 +19,11 @@ const Tab = createBottomTabNavigator();
 function MyTabs() {
   return (
     <Tab.Navigator
-      screenOptions={{headerShown: false, tabBarActiveTintColor: 'purple'}}>
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: 'purple',
+        unmountOnBlur: true, // added component will be unmounted when the tab is blurred
+      }}>
       <Tab.Screen
         options={{
           tabBarIcon: ({color, size}) => <HomeIcon height="30" />,

@@ -21,10 +21,19 @@ import CloseIcon from './assets/Close-Icon.svg';
 import ImgSource from './assets/profile.jpg';
 import {useDispatch, useSelector} from 'react-redux';
 import {getProductList} from './store/slices/fetchData';
+import {useGetPostsQuery} from './store/services/getPost';
 function Booking1() {
   const [data, setData] = React.useState([]);
   // const {state, dispatch} = useStore();
   const dispatch = useDispatch();
+  const {
+    data: posts,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetPostsQuery(undefined, {
+    pollingInterval: 100000,
+  });
   const {response, loading, error, errorMessage} = useSelector(
     state => state.products,
   );
@@ -43,67 +52,10 @@ function Booking1() {
   });
   useEffect(() => {
     dispatch(getProductList());
+    () => {
+      console.log('component unmounted %%%%%%%%%%%%%%');
+    };
   }, []);
-  // useEffect(() => {
-  //   const sourceDictionary = {};
-  //   const airlinesDictionary = {};
-  //   const destinationDictionary = {};
-  //   const uniqueSourceList = [];
-  //   const uniqueAirlines = [];
-  //   const uniqueDestinationList = [];
-  //   fetch('https://api.npoint.io/4829d4ab0e96bfab50e7')
-  //     .then(res => {
-  //       return res.json();
-  //     })
-  //     .then(res => {
-  //       res?.data?.result?.forEach(element => {
-  //         if (
-  //           sourceDictionary[element?.displayData?.source?.airport?.airportCode]
-  //         ) {
-  //         } else {
-  //           sourceDictionary[
-  //             element?.displayData?.source?.airport?.airportCode
-  //           ] = true;
-  //           uniqueSourceList.push({
-  //             ...element?.displayData?.source?.airport,
-  //             isSelected: false,
-  //           });
-  //         }
-  //         if (
-  //           destinationDictionary[
-  //             element?.displayData?.destination?.airport?.airportCode
-  //           ]
-  //         ) {
-  //         } else {
-  //           destinationDictionary[
-  //             element?.displayData?.destination?.airport?.airportCode
-  //           ] = true;
-  //           uniqueDestinationList.push({
-  //             ...element?.displayData?.destination?.airport,
-  //             isSelected: false,
-  //           });
-  //         }
-  //         element?.displayData?.airlines?.forEach(airlines => {
-  //           if (airlinesDictionary[airlines?.airlineCode]) {
-  //           } else {
-  //             airlinesDictionary[airlines?.airlineCode] = true;
-  //             uniqueAirlines.push({...airlines, isSelected: false});
-  //           }
-  //         });
-  //       });
-  //       setInformation({
-  //         ...information,
-  //         uniqueSourceList: uniqueSourceList,
-  //         uniqueAirlines: uniqueAirlines,
-  //         uniqueDestinationList: uniqueDestinationList,
-  //       });
-
-  //       return setData(res?.data?.result);
-  //     })
-  //     .catch(err => {
-  //       console.log('error', err);
-  //     });
-  // }, []);
 
   const bottomSheetModalRef = useRef(null);
   const filterSource = information?.uniqueSourceList?.filter(item => {
@@ -325,7 +277,7 @@ function Booking1() {
         </View>
         {/* </View> */}
         <View style={{height: '50%'}}>
-          <FlatList
+          {/* <FlatList
             data={data
               ?.filter(item => {
                 return item.displayData.airlines?.some(airlines => {
@@ -362,6 +314,20 @@ function Booking1() {
                   flightBooked={information?.bookedFlights}
                   onPressFlightCard={() => onPressFlightCard(item?.id)}
                 />
+              );
+            }}
+          /> */}
+          <FlatList
+            data={posts?.slice(0, 10)}
+            onRefresh={refetch}
+            refreshing={isLoading}
+            maxToRenderPerBatch={10}
+            keyExtractor={item => item.id.toString()}
+            renderItem={({item, index}) => {
+              return (
+                <Text key={item.id} style={{color: 'black'}}>
+                  {index}. {item.body}
+                </Text>
               );
             }}
           />
